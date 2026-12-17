@@ -1,0 +1,6 @@
+{
+  "name": "The Blue Flute",
+  "description": "Bespoke plastic-free gift hampers and everyday sustainable essentials crafted by local Indian artisans.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
