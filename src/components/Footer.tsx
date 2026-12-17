@@ -86,7 +86,7 @@ export function Footer({ onNavigateCategory }: FooterProps) {
         <div className="py-12 grid grid-cols-1 md:grid-cols-12 gap-10 border-b border-[#E4DFD3]">
           <div className="md:col-span-4 space-y-4">
             <div className="flex items-center gap-2.5">
-              <FluteLeafLogo className="w-8 h-8" />
+              <FluteLeafLogo className="w-10 h-10" />
               <span className="font-serif text-xl font-semibold text-[#1E3A5F]">
                 The Blue Flute
               </span>
@@ -197,6 +197,15 @@ export function Footer({ onNavigateCategory }: FooterProps) {
               <li>
                 <button
                   type="button"
+                  onClick={() => scrollTo('individual-products')}
+                  className="hover:text-[#1E3A5F] transition-colors cursor-pointer"
+                >
+                  Shop Individual Items
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
                   onClick={() => scrollTo('corporate-gifting')}
                   className="hover:text-[#1E3A5F] transition-colors cursor-pointer"
                 >
@@ -227,7 +236,16 @@ export function Footer({ onNavigateCategory }: FooterProps) {
               <p className="text-xs">
                 Dispatch: Pan-India Multi-Address Delivery (3–6 business days)
               </p>
-              <p className="text-xs">Concierge: namaste@theblueflute.in</p>
+              <p className="text-xs">
+                Concierge:{' '}
+                <a
+                  href="tel:+917982747287"
+                  className="font-medium text-[#1E3A5F] hover:underline tabular-nums"
+                >
+                  +91-7982747287
+                </a>
+              </p>
+              <p className="text-xs">Email: namaste@theblueflute.in</p>
             </div>
           </div>
         </div>

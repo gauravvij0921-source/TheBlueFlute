@@ -4,6 +4,7 @@ import {
   Check,
   CheckCircle2,
   MessageSquareQuote,
+  Phone,
   Search,
   X,
 } from 'lucide-react';
@@ -14,10 +15,15 @@ import {
 } from '../types/store';
 import { SafeImage } from './BrandMark';
 
-interface CorporateGiftingProps {
+interface CorporateCatalogProps {
   shortlistedIds: string[];
   onToggleShortlist: (id: string) => void;
   onAskForPrice: (id: string) => void;
+}
+
+interface BulkConciergeSectionProps {
+  shortlistedIds: string[];
+  onToggleShortlist: (id: string) => void;
   onSubmitInquiry: (inquiry: Omit<CorporateInquiry, 'id' | 'submittedAt'>) => CorporateInquiry;
 }
 
@@ -43,22 +49,10 @@ export function CorporateGifting({
   shortlistedIds,
   onToggleShortlist,
   onAskForPrice,
-  onSubmitInquiry,
-}: CorporateGiftingProps) {
+}: CorporateCatalogProps) {
   const [activeCategory, setActiveCategory] = useState<CorporateProductCategory>('All');
   const [corpSearch, setCorpSearch] = useState('');
   const [showAllProducts, setShowAllProducts] = useState(false);
-
-  // Inquiry form state
-  const [name, setName] = useState('');
-  const [company, setCompany] = useState('');
-  const [email, setEmail] = useState('');
-  const [quantity, setQuantity] = useState('50–150 units');
-  const [occasion, setOccasion] = useState(OCCASIONS[0]);
-  const [giftOfChoicePortal, setGiftOfChoicePortal] = useState(false);
-  const [notes, setNotes] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [submittedRecord, setSubmittedRecord] = useState<CorporateInquiry | null>(null);
 
   const filteredCorporateProducts = useMemo(() => {
     const q = corpSearch.trim().toLowerCase();
@@ -94,41 +88,13 @@ export function CorporateGifting({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!name.trim() || !company.trim() || !email.trim()) {
-      setError('Please enter your name, company, and work email address.');
-      return;
-    }
-    if (!email.includes('@')) {
-      setError('Please enter a valid work email address.');
-      return;
-    }
-    setError(null);
-    const saved = onSubmitInquiry({
-      name: name.trim(),
-      company: company.trim(),
-      email: email.trim(),
-      quantity,
-      occasion,
-      notes: notes.trim(),
-      shortlistedProducts: shortlistedProducts.map((p) => p.name),
-      giftOfChoicePortal,
-    });
-    setSubmittedRecord(saved);
-    setName('');
-    setCompany('');
-    setEmail('');
-    setNotes('');
-  };
-
   return (
     <section
       id="corporate-gifting"
       className="py-16 lg:py-24 bg-[#F2EFE7] border-b border-[#E4DFD3]"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-        {/* PART 1: CORPORATE PRODUCT CATALOG */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* CORPORATE PRODUCT CATALOG */}
         <div>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div className="max-w-2xl">
@@ -314,58 +280,126 @@ export function CorporateGifting({
             </>
           )}
         </div>
+      </div>
+    </section>
+  );
+}
 
-        {/* PART 2: BULK CONCIERGE & SHORTLIST QUOTE FORM */}
-        <div
-          id="corporate-quote-form"
-          className="pt-12 border-t border-[#E4DFD3] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start"
-        >
-          {/* Left 5 Columns: Editorial Corporate Offer */}
-          <div className="lg:col-span-5 space-y-6">
-            <div>
-              <p className="text-xs font-medium tracking-wider text-[#C86D51] mb-2">
-                Bulk & Enterprise Concierge
-                <span className="mx-2 text-[#2B2B2B]/30" aria-hidden="true">·</span>
-                MOQ 25 Units
-              </p>
-              <h3 className="font-serif text-3xl font-semibold text-[#1E3A5F] tracking-tight text-balance">
-                End-to-End Swag Management & Fulfillment
-              </h3>
-              <p className="text-sm sm:text-base text-[#5E5B55] mt-3 leading-relaxed">
-                Click “Ask for Price” on any backpacks, gadgets, apparel, or curated kits above—we share tailored bulk pricing, instant digital logo mockups, GST billing, and doorstep pan-India delivery.
-              </p>
-            </div>
+export function BulkConciergeSection({
+  shortlistedIds,
+  onToggleShortlist,
+  onSubmitInquiry,
+}: BulkConciergeSectionProps) {
+  const [name, setName] = useState('');
+  const [company, setCompany] = useState('');
+  const [email, setEmail] = useState('');
+  const [quantity, setQuantity] = useState('50–150 units');
+  const [occasion, setOccasion] = useState(OCCASIONS[0]);
+  const [giftOfChoicePortal, setGiftOfChoicePortal] = useState(false);
+  const [notes, setNotes] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [submittedRecord, setSubmittedRecord] = useState<CorporateInquiry | null>(null);
 
-            <div className="pt-4 border-t border-[#E4DFD3] space-y-4">
-              {[
-                {
-                  title: '01. Instant Logo Mockups & Custom Packaging',
-                  desc: 'Laser engraving, embroidery, UV print, and custom-branded rigid boxes tailored to your exact brand guidelines.',
-                },
-                {
-                  title: '02. Gift-of-Choice Redemption Portal',
-                  desc: 'Send one curated link so employees or clients pick their preferred gift and hoodie size—zero spreadsheets or sizing guesswork.',
-                },
-                {
-                  title: '03. GST Billing, Multi-Address Dispatch & Trees Planted',
-                  desc: 'Deliver to head offices or remote homes across 12,000+ pin codes with a verified tree-planting certificate for every campaign.',
-                },
-              ].map((item) => (
-                <div key={item.title}>
-                  <h4 className="font-serif text-base font-semibold text-[#1E3A5F]">
-                    {item.title}
-                  </h4>
-                  <p className="text-xs sm:text-sm text-[#5E5B55] mt-1 leading-relaxed">
-                    {item.desc}
-                  </p>
-                </div>
-              ))}
+  const shortlistedProducts = useMemo(
+    () => CORPORATE_PRODUCTS.filter((p) => shortlistedIds.includes(p.id)),
+    [shortlistedIds]
+  );
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim() || !company.trim() || !email.trim()) {
+      setError('Please enter your name, company, and work email address.');
+      return;
+    }
+    if (!email.includes('@')) {
+      setError('Please enter a valid work email address.');
+      return;
+    }
+    setError(null);
+    const saved = onSubmitInquiry({
+      name: name.trim(),
+      company: company.trim(),
+      email: email.trim(),
+      quantity,
+      occasion,
+      notes: notes.trim(),
+      shortlistedProducts: shortlistedProducts.map((p) => p.name),
+      giftOfChoicePortal,
+    });
+    setSubmittedRecord(saved);
+    setName('');
+    setCompany('');
+    setEmail('');
+    setNotes('');
+  };
+
+  return (
+    <section
+      id="corporate-quote-form"
+      className="py-16 lg:py-24 bg-[#FFFFFF] border-b border-[#E4DFD3]"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+        {/* Left 5 Columns: Editorial Corporate Offer */}
+        <div className="lg:col-span-5 space-y-6">
+          <div>
+            <p className="text-xs font-medium tracking-wider text-[#C86D51] mb-2">
+              Bulk &amp; Enterprise Concierge
+              <span className="mx-2 text-[#2B2B2B]/30" aria-hidden="true">·</span>
+              MOQ 25 Units
+            </p>
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-[#1E3A5F] tracking-tight text-balance">
+              End-to-End Swag Management &amp; Fulfillment
+            </h2>
+            <p className="text-sm sm:text-base text-[#5E5B55] mt-3 leading-relaxed">
+              Click “Ask for Price” on any backpacks, gadgets, apparel, or curated boxes in our corporate catalog—we share tailored bulk pricing, instant digital logo mockups, GST billing, and doorstep pan-India delivery.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-xs font-medium">
+              <a
+                href="tel:+917982747287"
+                className="inline-flex items-center gap-1.5 text-[#1E3A5F] hover:text-[#C86D51] transition-colors tabular-nums"
+              >
+                <Phone className="w-3.5 h-3.5 text-[#C86D51]" />
+                Concierge: +91-7982747287
+              </a>
+              <a
+                href="#corporate-gifting"
+                className="text-[#5E5B55] hover:text-[#1E3A5F] underline underline-offset-2 transition-colors"
+              >
+                Browse Corporate Catalog ↓
+              </a>
             </div>
           </div>
 
-          {/* Right 7 Columns: Quick Inquiry Form with Live Shortlist */}
-          <div className="lg:col-span-7">
-            <div className="bg-[#FFFFFF] rounded-2xl border border-[#E4DFD3] p-6 sm:p-8 lg:p-10">
+          <div className="pt-4 border-t border-[#E4DFD3] space-y-4">
+            {[
+              {
+                title: '01. Instant Logo Mockups & Custom Packaging',
+                desc: 'Laser engraving, embroidery, UV print, and custom-branded rigid boxes tailored to your exact brand guidelines.',
+              },
+              {
+                title: '02. Gift-of-Choice Redemption Portal',
+                desc: 'Send one curated link so employees or clients pick their preferred gift and hoodie size—zero spreadsheets or sizing guesswork.',
+              },
+              {
+                title: '03. GST Billing, Multi-Address Dispatch & Trees Planted',
+                desc: 'Deliver to head offices or remote homes across 12,000+ pin codes with a verified tree-planting certificate for every campaign.',
+              },
+            ].map((item) => (
+              <div key={item.title}>
+                <h3 className="font-serif text-base font-semibold text-[#1E3A5F]">
+                  {item.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#5E5B55] mt-1 leading-relaxed">
+                  {item.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right 7 Columns: Quick Inquiry Form with Live Shortlist */}
+        <div className="lg:col-span-7">
+          <div className="bg-[#F9F7F2] rounded-2xl border border-[#E4DFD3] p-6 sm:p-8 lg:p-10">
               {submittedRecord ? (
                 <div className="py-6 space-y-5">
                   <div className="flex items-center gap-3 text-[#5F7A61]">
@@ -622,7 +656,6 @@ export function CorporateGifting({
                   </div>
                 </form>
               )}
-            </div>
           </div>
         </div>
       </div>

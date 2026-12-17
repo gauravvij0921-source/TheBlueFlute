@@ -8,9 +8,10 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { CATALOG_PRODUCTS } from '../data/catalog';
+import { BOX_GOODIES, CATALOG_PRODUCTS } from '../data/catalog';
 import { CORPORATE_PRODUCTS } from '../data/corporateCatalog';
 import {
+  BoxGoodie,
   CorporateInquiry,
   CorporateProduct,
   OrderRecord,
@@ -27,8 +28,10 @@ interface SearchModalProps {
   onQueryChange: (val: string) => void;
   onClose: () => void;
   onAddToCart: (product: Product) => void;
+  onAddGoodieToCart: (goodie: BoxGoodie) => void;
   onAskCorporatePrice: (product: CorporateProduct) => void;
   onViewInCatalog: () => void;
+  onViewIndividual: () => void;
   onViewCorporate: () => void;
 }
 
@@ -38,8 +41,10 @@ export function SearchModal({
   onQueryChange,
   onClose,
   onAddToCart,
+  onAddGoodieToCart,
   onAskCorporatePrice,
   onViewInCatalog,
+  onViewIndividual,
   onViewCorporate,
 }: SearchModalProps) {
   const results = useMemo(() => {
@@ -51,6 +56,18 @@ export function SearchModal({
         p.category.toLowerCase().includes(q) ||
         p.craftTag.toLowerCase().includes(q) ||
         p.shortDescription.toLowerCase().includes(q)
+    );
+  }, [query]);
+
+  const individualResults = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return BOX_GOODIES.slice(0, 4);
+    return BOX_GOODIES.filter(
+      (g) =>
+        g.name.toLowerCase().includes(q) ||
+        g.category.toLowerCase().includes(q) ||
+        g.description.toLowerCase().includes(q) ||
+        g.origin.toLowerCase().includes(q)
     );
   }, [query]);
 
@@ -117,9 +134,9 @@ export function SearchModal({
             )}
           </div>
 
-          {results.length === 0 && corporateResults.length === 0 ? (
+          {results.length === 0 && individualResults.length === 0 && corporateResults.length === 0 ? (
             <p className="text-sm text-[#5E5B55] text-center py-8">
-              No hampers or corporate gifts matched “{query}”. Try searching for Christmas, backpack, hoodie, wireless charger, or tea.
+              No hampers or individual products matched “{query}”. Try searching for tiramisu almonds, rose cashews, plum cake, wax melts, Contigo, or tea.
             </p>
           ) : (
             <>
@@ -165,6 +182,67 @@ export function SearchModal({
                   </div>
                 </div>
               ))}
+
+              {individualResults.length > 0 && (
+                <div className="pt-3 space-y-2">
+                  <div className="flex items-center justify-between px-2 text-xs text-[#5E5B55]">
+                    <span>Individual Products ({individualResults.length})</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onViewIndividual();
+                      }}
+                      className="text-[#1E3A5F] font-medium hover:underline cursor-pointer"
+                    >
+                      Browse all singles
+                    </button>
+                  </div>
+
+                  {individualResults.slice(0, 5).map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[#FFFFFF] border border-[#E4DFD3] hover:border-[#1E3A5F]/40 transition-colors"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-14 h-12 rounded-lg overflow-hidden bg-[#EFECE3] shrink-0">
+                          <SafeImage
+                            src={item.image}
+                            alt={item.name}
+                            className={`w-full h-full object-cover ${item.imagePosition || 'object-center'}`}
+                            fallbackTitle={item.name}
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-xs text-[#C86D51] font-medium">
+                            Single Item · {item.category}
+                          </p>
+                          <p className="font-serif text-sm font-semibold text-[#2B2B2B] truncate">
+                            {item.name}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-3 shrink-0">
+                        <span className="text-sm font-semibold text-[#1E3A5F] tabular-nums">
+                          {formatINR(item.price)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onAddGoodieToCart(item);
+                            onClose();
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] text-[#F9F7F2] text-xs font-medium inline-flex items-center gap-1 cursor-pointer whitespace-nowrap"
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                          Add
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {corporateResults.length > 0 && (
                 <div className="pt-3 space-y-2">

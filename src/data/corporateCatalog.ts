@@ -144,7 +144,7 @@ export const CORPORATE_PRODUCTS: CorporateProduct[] = [
     id: 'corp-contigo-byron-mug',
     name: 'Contigo Byron Black Stainless Steel Insulated Travel Mug',
     category: 'Drinkware',
-    price: 1650,
+    price: 1850,
     moq: 25,
     brandingMethod: '360° Laser Engraving on Matte Body',
     description:

@@ -80,7 +80,7 @@ export function Header({
             }}
             className="flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
           >
-            <FluteLeafLogo className="w-8 h-8 transition-transform duration-200 group-hover:scale-105" />
+            <FluteLeafLogo className="w-10 h-10 transition-transform duration-200 group-hover:scale-105" />
             <span className="font-serif text-xl font-semibold tracking-tight text-[#1E3A5F]">
               The Blue Flute
             </span>
@@ -114,17 +114,17 @@ export function Header({
             </button>
             <button
               type="button"
+              onClick={() => handleNavClick('individual-products')}
+              className="whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:border-[#1E3A5F] hover:text-[#1E3A5F] transition-colors cursor-pointer"
+            >
+              Single Items
+            </button>
+            <button
+              type="button"
               onClick={() => handleNavClick('corporate-gifting')}
               className="whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:border-[#1E3A5F] hover:text-[#1E3A5F] transition-colors cursor-pointer"
             >
               Corporate Gifting
-            </button>
-            <button
-              type="button"
-              onClick={() => handleNavClick('our-impact')}
-              className="whitespace-nowrap shrink-0 py-1 border-b border-transparent hover:border-[#1E3A5F] hover:text-[#1E3A5F] transition-colors cursor-pointer"
-            >
-              Our Promise
             </button>
           </nav>
 
@@ -191,6 +191,7 @@ export function Header({
           >
             {[
               { label: 'Curated Collections', id: 'marketplace', cat: 'All' as ProductCategory },
+              { label: 'Single Items', id: 'individual-products' },
               { label: 'Build Your Box', id: 'build-your-box' },
               { label: 'Festive & Celebrations', id: 'marketplace', cat: 'Festive & Celebrations' as ProductCategory },
               { label: 'Corporate Gifting', id: 'corporate-gifting' },

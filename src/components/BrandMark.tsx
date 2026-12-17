@@ -9,62 +9,32 @@ export function formatINR(amount: number): string {
   }).format(amount);
 }
 
+export const BRAND_LOGO_SRC =
+  '/assets/aistudio/WhatsApp_Image_2026-12-17_at_6.59.59_PM_3adb4c0b.jpeg';
+
 interface FluteLeafLogoProps {
   className?: string;
   inverted?: boolean;
 }
 
 export function FluteLeafLogo({
-  className = 'w-8 h-8',
+  className = 'w-10 h-10',
   inverted = false,
 }: FluteLeafLogoProps) {
-  const fluteColor = inverted ? '#F9F7F2' : '#1E3A5F';
-  const leafColor = inverted ? '#9BB89E' : '#5F7A61';
-  const holeColor = inverted ? '#1E3A5F' : '#F9F7F2';
-
   return (
-    <svg
-      viewBox="0 0 36 36"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
+    <span
+      className={`inline-block rounded-full overflow-hidden shrink-0 ${
+        inverted ? 'bg-[#F9F7F2]' : 'mix-blend-multiply'
+      } ${className}`}
       aria-hidden="true"
     >
-      {/* Botanical leaf sprouting gently from the flute */}
-      <path
-        d="M21.5 14.5C22.2 9.2 26.8 6.4 31.4 6.6C31.2 11.4 28.4 15.6 22.8 16.2"
-        fill={leafColor}
-        fillOpacity="0.22"
-        stroke={leafColor}
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      <img
+        src={BRAND_LOGO_SRC}
+        alt=""
+        referrerPolicy="no-referrer"
+        className="w-full h-full object-cover scale-[1.62] origin-[50%_20%]"
       />
-      <path
-        d="M22.2 15.2C25.2 12.2 27.6 10 30.2 7.8"
-        stroke={leafColor}
-        strokeWidth="1.3"
-        strokeLinecap="round"
-      />
-      {/* Diagonal handcrafted bansuri flute */}
-      <g transform="rotate(-32 18 19)">
-        <rect
-          x="3.5"
-          y="16.4"
-          width="29"
-          height="5.2"
-          rx="2.6"
-          fill={fluteColor}
-        />
-        {/* Decorative warm terracotta binding ring near embouchure */}
-        <rect x="8.2" y="16.4" width="1.6" height="5.2" fill="#C86D51" />
-        {/* Flute finger holes */}
-        <circle cx="14.5" cy="19" r="0.95" fill={holeColor} />
-        <circle cx="18.2" cy="19" r="0.95" fill={holeColor} />
-        <circle cx="21.9" cy="19" r="0.95" fill={holeColor} />
-        <circle cx="25.6" cy="19" r="0.95" fill={holeColor} />
-      </g>
-    </svg>
+    </span>
   );
 }
 

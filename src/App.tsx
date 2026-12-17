@@ -9,8 +9,12 @@ import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { BoxBuilder } from './components/BoxBuilder';
 import { EcoMarketplace } from './components/EcoMarketplace';
+import { IndividualProducts } from './components/IndividualProducts';
 import { ImpactSection } from './components/ImpactSection';
-import { CorporateGifting } from './components/CorporateGifting';
+import {
+  BulkConciergeSection,
+  CorporateGifting,
+} from './components/CorporateGifting';
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import {
@@ -19,6 +23,7 @@ import {
   SearchModal,
 } from './components/UtilityDrawers';
 import {
+  BoxGoodie,
   CartItem,
   CorporateInquiry,
   CustomHamperDetails,
@@ -171,6 +176,32 @@ export default function App() {
     showToast(`Added "${product.name}" to your gift bag`);
   };
 
+  const handleAddGoodieToCart = (goodie: BoxGoodie, quantity = 1) => {
+    setCart((prev) => {
+      const existing = prev.find((i) => i.id === goodie.id);
+      if (existing) {
+        return prev.map((i) =>
+          i.id === goodie.id ? { ...i, quantity: i.quantity + quantity } : i
+        );
+      }
+      return [
+        ...prev,
+        {
+          id: goodie.id,
+          type: 'product',
+          name: goodie.name,
+          subtitle: `${goodie.category} · ${goodie.origin}`,
+          price: goodie.price,
+          quantity,
+          image: goodie.image,
+          imagePosition: goodie.imagePosition,
+          treesPlanted: 1,
+        },
+      ];
+    });
+    showToast(`Added "${goodie.name}" to your gift bag`);
+  };
+
   const handleAddCustomHamper = (
     details: CustomHamperDetails,
     totalPrice: number
@@ -275,6 +306,12 @@ export default function App() {
 
         <BoxBuilder onAddCustomHamper={handleAddCustomHamper} />
 
+        <BulkConciergeSection
+          shortlistedIds={corporateShortlistIds}
+          onToggleShortlist={handleToggleCorporateShortlist}
+          onSubmitInquiry={handleCorporateInquiry}
+        />
+
         <EcoMarketplace
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
@@ -283,13 +320,19 @@ export default function App() {
           onAddToCart={handleAddProductToCart}
         />
 
+        <IndividualProducts
+          searchQuery={searchQuery}
+          onClearSearch={() => setSearchQuery('')}
+          onAddToCart={handleAddGoodieToCart}
+          onBuildCustomBox={() => scrollToSection('build-your-box')}
+        />
+
         <ImpactSection />
 
         <CorporateGifting
           shortlistedIds={corporateShortlistIds}
           onToggleShortlist={handleToggleCorporateShortlist}
           onAskForPrice={handleAskCorporatePrice}
-          onSubmitInquiry={handleCorporateInquiry}
         />
       </main>
 
@@ -314,11 +357,13 @@ export default function App() {
         onQueryChange={setSearchQuery}
         onClose={() => setSearchOpen(false)}
         onAddToCart={(product) => handleAddProductToCart(product, 1)}
+        onAddGoodieToCart={(goodie) => handleAddGoodieToCart(goodie, 1)}
         onAskCorporatePrice={(item) => {
           handleAskCorporatePrice(item.id);
           scrollToSection('corporate-quote-form');
         }}
         onViewInCatalog={() => scrollToSection('marketplace')}
+        onViewIndividual={() => scrollToSection('individual-products')}
         onViewCorporate={() => scrollToSection('corporate-gifting')}
       />
 
