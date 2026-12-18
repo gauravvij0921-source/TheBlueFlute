@@ -103,7 +103,7 @@ export function ImpactSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-12">
           <p className="text-xs font-medium tracking-wider text-[#B6CEB8] mb-2">
-            Our Gifting Promise
+            The Blue Flute Promise
             <span className="mx-2 text-[#F9F7F2]/35" aria-hidden="true">·</span>
             Crafted with Care
           </p>
@@ -111,7 +111,7 @@ export function ImpactSection() {
             Memorable Unboxing, Rooted in Generosity
           </h2>
           <p className="text-sm sm:text-base text-[#F9F7F2]/80 mt-3 leading-relaxed">
-            Every hamper celebrates fine Indian craftsmanship and effortless pan-India delivery—and as our quiet thank-you, we plant a native tree for every order you place.
+            Every hamper from The Blue Flute celebrates fine Indian craftsmanship and effortless pan-India delivery—and as our quiet thank-you, we plant a native tree for every order you place.
           </p>
         </div>
 

@@ -1,0 +1,234 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all unmatched reads and writes by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitive helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'name',
+        'email',
+        'city',
+        'memberSince',
+        'authProvider',
+        'createdAt',
+        'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid',
+        'name',
+        'email',
+        'city',
+        'memberSince',
+        'authProvider',
+        'createdAt',
+        'updatedAt'
+      ])
+      && isValidId(data.uid)
+      && data.uid == request.auth.uid
+      && data.uid == userId
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+      && data.city is string && data.city.size() >= 1 && data.city.size() <= 80
+      && data.memberSince is string && data.memberSince.size() >= 4 && data.memberSince.size() <= 10
+      && data.authProvider in ['google.com', 'apple.com', 'password', 'emailLink', 'unknown']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderRecord(data, userId, orderId) {
+      return data.keys().hasAll([
+        'id',
+        'userId',
+        'customerName',
+        'email',
+        'phone',
+        'address',
+        'city',
+        'pincode',
+        'paymentMethod',
+        'items',
+        'subtotal',
+        'shipping',
+        'total',
+        'treesPlanted',
+        'status',
+        'createdAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'userId',
+        'customerName',
+        'email',
+        'phone',
+        'address',
+        'city',
+        'pincode',
+        'paymentMethod',
+        'items',
+        'subtotal',
+        'shipping',
+        'total',
+        'treesPlanted',
+        'status',
+        'createdAt'
+      ])
+      && isValidId(data.id)
+      && data.id == orderId
+      && isValidId(data.userId)
+      && data.userId == request.auth.uid
+      && data.userId == userId
+      && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+      && data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 24
+      && data.address is string && data.address.size() >= 3 && data.address.size() <= 300
+      && data.city is string && data.city.size() >= 2 && data.city.size() <= 80
+      && data.pincode is string && data.pincode.size() >= 4 && data.pincode.size() <= 10 && data.pincode.matches('^[0-9]{4,10}$')
+      && data.paymentMethod in ['UPI', 'Card', 'COD']
+      && data.items is list
+      && data.items.size() >= 1
+      && data.items.size() <= 30
+      && data.items[0] is map
+      && data.items[0].keys().hasOnly(['id', 'name', 'subtitle', 'price', 'quantity', 'type', 'image', 'treesPlanted'])
+      && data.items[0].id is string
+      && data.items[0].name is string
+      && data.subtotal is number && data.subtotal >= 0
+      && data.shipping is number && data.shipping >= 0
+      && data.total is number && data.total >= 0
+      && data.treesPlanted is number && data.treesPlanted >= 0 && data.treesPlanted <= 500
+      && data.status in ['Preparing Shipment', 'Dispatched', 'Delivered']
+      && data.createdAt is timestamp;
+    }
+
+    function isValidCorporateInquiry(data, userId, inquiryId) {
+      return data.keys().hasAll([
+        'id',
+        'userId',
+        'name',
+        'company',
+        'email',
+        'quantity',
+        'occasion',
+        'notes',
+        'shortlistedProducts',
+        'giftOfChoicePortal',
+        'submittedAt'
+      ])
+      && data.keys().hasOnly([
+        'id',
+        'userId',
+        'name',
+        'company',
+        'email',
+        'quantity',
+        'occasion',
+        'notes',
+        'shortlistedProducts',
+        'giftOfChoicePortal',
+        'submittedAt'
+      ])
+      && isValidId(data.id)
+      && data.id == inquiryId
+      && isValidId(data.userId)
+      && data.userId == request.auth.uid
+      && data.userId == userId
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+      && data.company is string && data.company.size() >= 1 && data.company.size() <= 160
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 180
+      && data.quantity is string && data.quantity.size() >= 1 && data.quantity.size() <= 40
+      && data.occasion is string && data.occasion.size() >= 1 && data.occasion.size() <= 120
+      && data.notes is string && data.notes.size() <= 1000
+      && data.shortlistedProducts is list
+      && data.shortlistedProducts.size() <= 25
+      && (data.shortlistedProducts.size() == 0 || data.shortlistedProducts[0] is string)
+      && data.giftOfChoicePortal is bool
+      && data.submittedAt is timestamp;
+    }
+
+    // Users collection: strict PII isolation (owner read/write only; no list scraping)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().memberSince == existing().memberSince
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'city', 'authProvider', 'updatedAt']);
+
+      allow delete: if false;
+
+      // User Orders subcollection (Master Gate checks parent user document exists)
+      match /orders/{orderId} {
+        allow get: if isValidId(userId) && isValidId(orderId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(orderId)
+          && isOwner(userId)
+          && isValidOrderRecord(incoming(), userId, orderId)
+          && incoming().status == 'Preparing Shipment'
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      // User Corporate Inquiries subcollection (Master Gate checks parent user document exists)
+      match /inquiries/{inquiryId} {
+        allow get: if isValidId(userId) && isValidId(inquiryId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+
+        allow create: if isValidId(userId)
+          && isValidId(inquiryId)
+          && isOwner(userId)
+          && isValidCorporateInquiry(incoming(), userId, inquiryId)
+          && incoming().submittedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

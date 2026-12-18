@@ -18,10 +18,29 @@ import {
 import { Footer } from './components/Footer';
 import { CartDrawer } from './components/CartDrawer';
 import {
+  User as FirebaseUser,
+  isSignInWithEmailLink,
+  onAuthStateChanged,
+  signInWithEmailLink,
+  signOut,
+} from 'firebase/auth';
+import {
   ImpactTrackerDrawer,
   ProfileDrawer,
   SearchModal,
 } from './components/UtilityDrawers';
+import { AuthModal, EMAIL_LINK_STORAGE_KEY } from './components/AuthModal';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { SeoHead } from './components/SeoHead';
+import {
+  auth,
+  createUserInquiryDoc,
+  createUserOrderDoc,
+  loadUserInquiries,
+  loadUserOrders,
+  syncUserProfileDoc,
+  updateUserProfileDoc,
+} from './lib/firebase';
 import {
   BoxGoodie,
   CartItem,
@@ -41,10 +60,10 @@ const STORAGE_KEYS = {
 };
 
 const DEFAULT_PROFILE: UserProfile = {
-  name: 'Aarav Mehta',
-  email: 'aarav.mehta@example.in',
-  city: 'Bengaluru',
-  memberSince: '2025',
+  name: '',
+  email: '',
+  city: 'Gurugram',
+  memberSince: String(new Date().getFullYear()),
 };
 
 function readStorage<T>(key: string, fallback: T): T {
@@ -80,8 +99,78 @@ export default function App() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [impactOpen, setImpactOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+
+  const [authUser, setAuthUser] = useState<FirebaseUser | null>(null);
+  const [authReady, setAuthReady] = useState(false);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Complete passwordless Email Link sign-in if the visitor opened an email sign-in link
+  useEffect(() => {
+    if (isSignInWithEmailLink(auth, window.location.href)) {
+      let emailForLink = window.localStorage.getItem(EMAIL_LINK_STORAGE_KEY) || '';
+      if (!emailForLink) {
+        emailForLink = window.prompt('Confirm your email ID to finish signing in:') || '';
+      }
+      if (emailForLink.trim()) {
+        signInWithEmailLink(auth, emailForLink.trim(), window.location.href)
+          .then((result) => {
+            window.localStorage.removeItem(EMAIL_LINK_STORAGE_KEY);
+            window.history.replaceState({}, document.title, window.location.pathname);
+            setToastMessage(`Signed in as ${result.user.email}`);
+          })
+          .catch(() => {
+            setToastMessage('Email sign-in link expired or invalid. Please request a new link.');
+          });
+      }
+    }
+  }, []);
+
+  // Track Firebase authentication state
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setAuthUser(user);
+      setAuthReady(true);
+    });
+    return unsubscribe;
+  }, []);
+
+  // Hydrate cloud profile, orders, and inquiries once auth is ready & email is verified
+  useEffect(() => {
+    if (!authReady || !authUser) return;
+
+    if (!authUser.emailVerified) {
+      setProfile((prev) => ({
+        name: authUser.displayName || prev.name || authUser.email?.split('@')[0] || '',
+        email: authUser.email || prev.email,
+        city: prev.city || 'Gurugram',
+        memberSince: prev.memberSince || String(new Date().getFullYear()),
+      }));
+      return;
+    }
+
+    let cancelled = false;
+    (async () => {
+      const syncedProfile = await syncUserProfileDoc(authUser, profile);
+      const [cloudOrders, cloudInquiries] = await Promise.all([
+        loadUserOrders(authUser.uid),
+        loadUserInquiries(authUser.uid),
+      ]);
+      if (cancelled) return;
+      setProfile(syncedProfile);
+      if (cloudOrders.length > 0) setOrders(cloudOrders);
+      if (cloudInquiries.length > 0) setInquiries(cloudInquiries);
+    })().catch((err) => {
+      console.error('Failed to sync account data:', err);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+    // Intentionally scoped to auth readiness and UID/verification status
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authReady, authUser?.uid, authUser?.emailVerified]);
 
   useEffect(() => {
     try {
@@ -122,6 +211,7 @@ export default function App() {
         setSearchOpen(false);
         setImpactOpen(false);
         setProfileOpen(false);
+        setAuthOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -249,6 +339,13 @@ export default function App() {
     };
     setOrders((prev) => [newOrder, ...prev]);
     setCart([]);
+
+    if (authUser && authUser.emailVerified) {
+      createUserOrderDoc(authUser.uid, newOrder).catch((err) => {
+        console.error('Order cloud sync failed:', err);
+      });
+    }
+
     return newOrder;
   };
 
@@ -261,7 +358,41 @@ export default function App() {
       submittedAt: new Date().toISOString(),
     };
     setInquiries((prev) => [record, ...prev]);
+
+    if (authUser && authUser.emailVerified) {
+      createUserInquiryDoc(authUser.uid, record).catch((err) => {
+        console.error('Inquiry cloud sync failed:', err);
+      });
+    }
+
     return record;
+  };
+
+  const handleUpdateProfile = (next: UserProfile) => {
+    setProfile(next);
+    if (authUser && authUser.emailVerified) {
+      updateUserProfileDoc(authUser, next).catch((err) => {
+        console.error('Profile cloud sync failed:', err);
+      });
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    setProfile(DEFAULT_PROFILE);
+    setProfileOpen(false);
+    showToast('Signed out of your Blue Flute account');
+  };
+
+  const handleRefreshVerification = async () => {
+    if (!auth.currentUser) return;
+    await auth.currentUser.reload();
+    setAuthUser(auth.currentUser);
+    if (auth.currentUser.emailVerified) {
+      showToast('Email verified! Syncing your gifting profile.');
+    } else {
+      showToast('Email not verified yet—please click the link in your inbox.');
+    }
   };
 
   const handleToggleCorporateShortlist = (id: string) => {
@@ -280,16 +411,20 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F9F7F2] text-[#2B2B2B] flex flex-col">
-      <Header
-        cartCount={cartCount}
-        userTreesPlanted={completedTrees + bagTrees}
-        onOpenCart={() => setCartOpen(true)}
-        onOpenSearch={() => setSearchOpen(true)}
-        onOpenImpact={() => setImpactOpen(true)}
-        onOpenProfile={() => setProfileOpen(true)}
-        onNavigateCategory={(category) => setSelectedCategory(category)}
-      />
+    <ErrorBoundary>
+      <div className="min-h-screen bg-[#F9F7F2] text-[#2B2B2B] flex flex-col">
+        <SeoHead />
+        <Header
+          cartCount={cartCount}
+          userTreesPlanted={completedTrees + bagTrees}
+          authUser={authUser}
+          onOpenCart={() => setCartOpen(true)}
+          onOpenSearch={() => setSearchOpen(true)}
+          onOpenImpact={() => setImpactOpen(true)}
+          onOpenProfile={() => setProfileOpen(true)}
+          onOpenAuth={() => setAuthOpen(true)}
+          onNavigateCategory={(category) => setSelectedCategory(category)}
+        />
 
       <main className="flex-1">
         <Hero
@@ -380,10 +515,21 @@ export default function App() {
       <ProfileDrawer
         open={profileOpen}
         onClose={() => setProfileOpen(false)}
+        authUser={authUser}
         profile={profile}
-        onUpdateProfile={setProfile}
+        onUpdateProfile={handleUpdateProfile}
+        onOpenAuth={() => setAuthOpen(true)}
+        onSignOut={handleSignOut}
+        onRefreshVerification={handleRefreshVerification}
         orders={orders}
         inquiries={inquiries}
+      />
+
+      {/* Email / Google / Apple Sign-In Modal */}
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onAuthenticated={(msg) => showToast(msg)}
       />
 
       {/* Subtle Add-to-Bag Confirmation Toast */}
@@ -409,5 +555,6 @@ export default function App() {
         </div>
       )}
     </div>
+    </ErrorBoundary>
   );
 }

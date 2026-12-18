@@ -1,0 +1,268 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated customer gifting profile and delivery preferences for The Blue Flute.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the customer.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the customer.",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "city": {
+          "type": "string",
+          "description": "Default pan-India delivery city.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "memberSince": {
+          "type": "string",
+          "description": "Year the gifting account was created.",
+          "minLength": 4,
+          "maxLength": 10
+        },
+        "authProvider": {
+          "type": "string",
+          "description": "Primary authentication provider used to sign in.",
+          "enum": ["google.com", "apple.com", "password", "emailLink", "unknown"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "name", "email", "city", "memberSince", "authProvider", "createdAt", "updatedAt"]
+    },
+    "OrderRecord": {
+      "title": "OrderRecord",
+      "description": "A placed gift hamper or single-item order belonging to an authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Order reference identifier (e.g., TBF-1042).",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "description": "Recipient or billing customer full name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Order confirmation email address.",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "phone": {
+          "type": "string",
+          "description": "Delivery contact phone number.",
+          "minLength": 6,
+          "maxLength": 24
+        },
+        "address": {
+          "type": "string",
+          "description": "Street delivery address.",
+          "minLength": 3,
+          "maxLength": 300
+        },
+        "city": {
+          "type": "string",
+          "description": "Delivery city.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "pincode": {
+          "type": "string",
+          "description": "Delivery postal code.",
+          "minLength": 4,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4,10}$"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "Selected payment mode.",
+          "enum": ["UPI", "Card", "COD"]
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (1 to 30) of ordered gift items stored as compact summaries."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Order subtotal in INR."
+        },
+        "shipping": {
+          "type": "number",
+          "description": "Shipping fee in INR."
+        },
+        "total": {
+          "type": "number",
+          "description": "Total order amount in INR."
+        },
+        "treesPlanted": {
+          "type": "number",
+          "description": "Number of native trees planted for this order."
+        },
+        "status": {
+          "type": "string",
+          "description": "Fulfillment lifecycle status.",
+          "enum": ["Preparing Shipment", "Dispatched", "Delivered"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when order was created."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "customerName",
+        "email",
+        "phone",
+        "address",
+        "city",
+        "pincode",
+        "paymentMethod",
+        "items",
+        "subtotal",
+        "shipping",
+        "total",
+        "treesPlanted",
+        "status",
+        "createdAt"
+      ]
+    },
+    "CorporateInquiry": {
+      "title": "CorporateInquiry",
+      "description": "A corporate bulk gifting quote request linked to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Inquiry reference identifier (e.g., TBF-CORP-2041).",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Contact person full name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "company": {
+          "type": "string",
+          "description": "Organization or company name.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Work email address.",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "quantity": {
+          "type": "string",
+          "description": "Estimated hamper batch size.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "occasion": {
+          "type": "string",
+          "description": "Corporate gifting occasion.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "description": "Custom branding and delivery instructions.",
+          "maxLength": 1000
+        },
+        "shortlistedProducts": {
+          "type": "array",
+          "description": "Bounded list (up to 25) of shortlisted corporate product IDs."
+        },
+        "giftOfChoicePortal": {
+          "type": "boolean",
+          "description": "Whether the recipient Gift-of-Choice portal option was requested."
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when inquiry was submitted."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "name",
+        "company",
+        "email",
+        "quantity",
+        "occasion",
+        "notes",
+        "shortlistedProducts",
+        "giftOfChoicePortal",
+        "submittedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile document restricted strictly to the authenticated owner."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderRecord" },
+      "description": "Customer order records owned strictly by the parent user."
+    },
+    "/users/{userId}/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/CorporateInquiry" },
+      "description": "Customer corporate gifting inquiries owned strictly by the parent user."
+    }
+  }
+}

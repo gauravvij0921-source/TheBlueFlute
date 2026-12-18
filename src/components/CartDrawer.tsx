@@ -52,6 +52,12 @@ export function CartDrawer({
   const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'Card' | 'COD'>('UPI');
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
+  React.useEffect(() => {
+    setCustomerName((prev) => prev || userProfile.name);
+    setEmail((prev) => prev || userProfile.email);
+    setCity((prev) => prev || userProfile.city);
+  }, [userProfile]);
+
   const subtotal = useMemo(
     () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),
     [items]
@@ -79,14 +85,17 @@ export function CartDrawer({
 
   const handleCheckoutSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanPin = pincode.trim();
     if (
       !customerName.trim() ||
       !phone.trim() ||
       !address.trim() ||
       !city.trim() ||
-      !pincode.trim()
+      !/^[0-9]{4,10}$/.test(cleanPin)
     ) {
-      setCheckoutError('Please complete all required delivery details to confirm your order.');
+      setCheckoutError(
+        'Please complete all required delivery details including a valid numeric PIN code.'
+      );
       return;
     }
     setCheckoutError(null);
@@ -96,7 +105,7 @@ export function CartDrawer({
       phone: phone.trim(),
       address: address.trim(),
       city: city.trim(),
-      pincode: pincode.trim(),
+      pincode: cleanPin,
       paymentMethod,
       items: [...items],
       subtotal,

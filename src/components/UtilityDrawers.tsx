@@ -1,6 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { User as FirebaseUser, sendEmailVerification } from 'firebase/auth';
 import {
   Check,
+  LogIn,
+  LogOut,
+  MailCheck,
   PackageCheck,
   Plus,
   Search,
@@ -424,8 +428,12 @@ export function ImpactTrackerDrawer({
 interface ProfileDrawerProps {
   open: boolean;
   onClose: () => void;
+  authUser: FirebaseUser | null;
   profile: UserProfile;
   onUpdateProfile: (next: UserProfile) => void;
+  onOpenAuth: () => void;
+  onSignOut: () => Promise<void>;
+  onRefreshVerification: () => Promise<void>;
   orders: OrderRecord[];
   inquiries: CorporateInquiry[];
 }
@@ -433,8 +441,12 @@ interface ProfileDrawerProps {
 export function ProfileDrawer({
   open,
   onClose,
+  authUser,
   profile,
   onUpdateProfile,
+  onOpenAuth,
+  onSignOut,
+  onRefreshVerification,
   orders,
   inquiries,
 }: ProfileDrawerProps) {
@@ -442,8 +454,23 @@ export function ProfileDrawer({
   const [email, setEmail] = useState(profile.email);
   const [city, setCity] = useState(profile.city);
   const [savedNotice, setSavedNotice] = useState(false);
+  const [verificationSent, setVerificationSent] = useState(false);
+
+  useEffect(() => {
+    setName(profile.name);
+    setEmail(profile.email);
+    setCity(profile.city);
+  }, [profile]);
 
   if (!open) return null;
+
+  const providerId = authUser?.providerData?.[0]?.providerId;
+  const providerLabel =
+    providerId === 'google.com'
+      ? 'Google (Gmail)'
+      : providerId === 'apple.com'
+      ? 'Apple ID'
+      : 'Email ID';
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
@@ -455,6 +482,16 @@ export function ProfileDrawer({
     });
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 2000);
+  };
+
+  const handleResendVerification = async () => {
+    if (!authUser) return;
+    try {
+      await sendEmailVerification(authUser);
+      setVerificationSent(true);
+    } catch {
+      // Ignore throttle errors cleanly
+    }
   };
 
   return (
@@ -487,6 +524,80 @@ export function ProfileDrawer({
         </div>
 
         <div className="flex-1 overflow-y-auto p-6 space-y-7">
+          {/* Authentication Status Banner */}
+          {authUser ? (
+            <div className="p-4 rounded-xl bg-[#1E3A5F] text-[#F9F7F2] space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[11px] uppercase tracking-wider text-[#B6CEB8] font-medium">
+                    Signed in via {providerLabel}
+                  </p>
+                  <p className="font-serif text-base font-semibold truncate mt-0.5">
+                    {authUser.displayName || profile.name || 'Valued Guest'}
+                  </p>
+                  <p className="text-xs text-[#F9F7F2]/80 truncate">
+                    {authUser.email}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="px-3 py-1.5 rounded-lg bg-[#F9F7F2]/10 hover:bg-[#F9F7F2]/20 text-xs font-medium inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Sign Out
+                </button>
+              </div>
+
+              {!authUser.emailVerified && (
+                <div className="p-3 rounded-lg bg-[#C86D51]/20 border border-[#C86D51]/45 text-xs space-y-2">
+                  <p className="text-[#F9F7F2] leading-relaxed">
+                    Please verify your email address to enable cloud order &amp; inquiry sync across devices.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={handleResendVerification}
+                      className="px-2.5 py-1.5 rounded bg-[#F9F7F2] text-[#1E3A5F] font-medium cursor-pointer"
+                    >
+                      {verificationSent ? 'Verification Sent' : 'Resend Link'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onRefreshVerification}
+                      className="px-2.5 py-1.5 rounded border border-[#F9F7F2]/40 text-[#F9F7F2] inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <MailCheck className="w-3.5 h-3.5" />
+                      I&apos;ve Verified
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="p-5 rounded-xl bg-[#FFFFFF] border border-[#E4DFD3] space-y-3">
+              <div>
+                <h3 className="font-serif text-base font-semibold text-[#1E3A5F]">
+                  Sign in to sync your gifting account
+                </h3>
+                <p className="text-xs text-[#5E5B55] mt-1 leading-relaxed">
+                  Use your Email ID, Google (Gmail), or Apple account to save delivery details and track orders across devices.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenAuth();
+                }}
+                className="w-full py-2.5 rounded-lg bg-[#1E3A5F] hover:bg-[#162C49] text-[#F9F7F2] text-xs font-medium inline-flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <LogIn className="w-4 h-4" />
+                Sign In with Email, Google, or Apple
+              </button>
+            </div>
+          )}
+
           {/* Editable Profile Details */}
           <form onSubmit={handleSave} className="space-y-3.5 bg-[#FFFFFF] p-5 rounded-xl border border-[#E4DFD3]">
             <div className="flex items-center justify-between">

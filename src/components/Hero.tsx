@@ -25,7 +25,9 @@ export function Hero({
           <div className="lg:col-span-5 flex flex-col justify-between py-2 lg:py-4">
             <div className="space-y-6">
               <p className="text-xs font-medium tracking-wider text-[#C86D51]">
-                Curated & Corporate Gifting
+                The Blue Flute
+                <span className="mx-2 text-[#2B2B2B]/30" aria-hidden="true">·</span>
+                Curated &amp; Corporate Gifting
                 <span className="mx-2 text-[#2B2B2B]/30" aria-hidden="true">·</span>
                 Hampers ₹1,000 Onwards
               </p>
@@ -35,7 +37,7 @@ export function Hero({
               </h1>
 
               <p className="text-base lg:text-[17px] leading-relaxed text-[#5E5B55] max-w-md">
-                Curated festive baskets, custom gift boxes, and elevated corporate hampers starting at ₹1,000 onwards—with a tree planted for every order.
+                The Blue Flute crafts curated festive baskets, custom gift boxes, and elevated corporate hampers starting at ₹1,000 onwards—with a tree planted for every order.
               </p>
 
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
@@ -92,9 +94,10 @@ export function Hero({
             <div className="relative w-full min-h-[340px] sm:min-h-[440px] lg:min-h-[540px] rounded-2xl overflow-hidden bg-[#EFECE3]">
               <SafeImage
                 src={BRAND_IMAGES.christmasFestive}
-                alt="The Festive Luxury Christmas Hamper featuring a woven Santa rope basket filled with rich plum cake, box of 9 artisanal chocolates, tiramisu almonds, rose cashews, festive cookies, cheese straws, hot chocolate bomb in a festive ceramic mug, ceramic aroma diffuser with wax melts, and small Christmas tree"
+                alt="The Blue Flute Festive Luxury Christmas Hamper featuring a woven Santa rope basket filled with rich plum cake, box of 9 artisanal chocolates, tiramisu almonds, rose cashews, festive cookies, cheese straws, hot chocolate bomb in a festive ceramic mug, ceramic aroma diffuser with wax melts, and small Christmas tree"
                 className="w-full h-full object-cover object-center"
                 fallbackTitle="The Festive Luxury Christmas Hamper"
+                priority
               />
               {/* Measured contrast scrim for quiet editorial caption */}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#18232E]/90 via-[#18232E]/50 to-transparent p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
